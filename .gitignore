@@ -1,0 +1,21 @@
+# Runtime packages and generated artifacts
+独立脚本存档/
+输出/
+发行记录/
+
+# Customer content and Photoshop binaries
+*.psd
+*.psb
+*.png
+*.jpg
+*.jpeg
+*.xlsx
+*.xls
+*.zip
+
+# Runtime state and logs
+日志/
+替换完成文件/
+图片素材/
+*.log
+*.tmp
