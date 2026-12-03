@@ -39,6 +39,22 @@ try {
 
     New-Item -ItemType Directory -Path $archiveRoot -Force | Out-Null
     Copy-Item -LiteralPath $masterPackage -Destination $developmentPackage -Recurse -Force
+    # A source archive must inherit the stable entry points from the master package.
+    # Check them before any project-specific files are added, so a broken master is
+    # never silently turned into a new independent package.
+    $requiredRuntimeFiles = @(
+        'Program\启动画板批量替换.ps1',
+        'Program\运行PS画板批量替换.ps1',
+        '变量配置器\PS变量配置器.ps1',
+        '启动变量配置器.vbs'
+    )
+    $missingRuntimeFiles = @($requiredRuntimeFiles | Where-Object {
+        -not (Test-Path -LiteralPath (Join-Path $developmentPackage $_) -PathType Leaf)
+    })
+    if ($missingRuntimeFiles.Count -gt 0) {
+        Remove-Item -LiteralPath $scriptArchive -Recurse -Force -ErrorAction SilentlyContinue
+        throw ('通用母包缺少必要运行文件，未创建独立源档：' + ($missingRuntimeFiles -join '、'))
+    }
     # A new script begins without another batch's templates, workbooks or images.
     foreach ($folderName in @('模板','表格','图片素材','替换完成文件','日志')) {
         $folder = Join-Path $developmentPackage $folderName
